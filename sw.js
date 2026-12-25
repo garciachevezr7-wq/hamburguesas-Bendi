@@ -1,4 +1,4 @@
-const V="bendi-v3";
+const V="bendi-v4";
 const ASSETS=["./","index.html","admin.html","supabase.js","config.js","manifest.webmanifest","manifest-admin.webmanifest","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

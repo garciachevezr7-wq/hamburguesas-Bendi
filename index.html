@@ -941,6 +941,21 @@ function makeDb(sb){
     }}}
   return{collection:collection,doc:doc};
 }
+function snapRows(s){return s.docs.map(function(d){return Object.assign({id:d.id},d.data())})}
+function startCommon(){
+  if(S.commonSync)return;S.commonSync=1;
+  S.db.collection("menu").onSnapshot(function(s){S.menuDb=snapRows(s);quiet()},function(){});
+  S.db.doc("config/main").onSnapshot(function(s){S.cfg=s.exists?s.data():null;quiet()},function(){});
+  S.db.collection("status").onSnapshot(function(s){onStatus(snapRows(s))},function(){});
+  S.db.collection("replies").onSnapshot(function(s){onReplies(snapRows(s))},function(){});
+  S.db.collection("ratings").onSnapshot(function(s){S.ratings=snapRows(s);quiet()},function(){});
+}
+function startStaff(){
+  if(S.staffSync||!S.db)return;S.staffSync=1;
+  S.db.collection("orders").onSnapshot(function(s){onOrders(snapRows(s))},function(){});
+  S.db.collection("feedback").onSnapshot(function(s){S.fb=snapRows(s);quiet()},function(){});
+  S.db.collection("cash").onSnapshot(function(s){S.cash=snapRows(s);quiet()},function(){});
+}
 async function runDiag(){
   var L=[];function add(ok,x){L.push((ok?"OK     ":"FALLA  ")+x)}
   add(!!window.supabase,"Librería de Supabase cargada");
@@ -958,21 +973,28 @@ async function runDiag(){
   S.diag=L.join("\n");render();
 }
 function viewLogin(){
-  return '<div class="card" style="margin-top:20px"><h3>Acceso del dueño</h3><p class="mut">Entra con tu correo y contraseña para ver pedidos, caja y ajustes.</p><label>Correo</label><input type="email" data-k="lg_e" autocomplete="username"><label>Contraseña</label><input type="password" data-k="lg_p" autocomplete="current-password"><div id="lgerr" class="mut" style="color:var(--red)"></div><button class="pri block" data-xa="login">Entrar</button><button class="block" data-xa="diag">Probar conexión</button><button class="ghost block" data-xa="tocust">Ir a la app de clientes</button></div>';
+  return '<div class="card" style="margin-top:20px"><h3>Acceso del dueño</h3><p class="mut">Entra con tu correo y contraseña para ver pedidos, caja y ajustes.</p><label>Correo</label><input type="email" data-k="lg_e" autocomplete="username"><label>Contraseña</label><input type="password" data-k="lg_p" autocomplete="current-password"><div id="lgerr" class="mut" style="color:var(--red)">'+esc(S.lgmsg||"")+'</div><div class="mut" style="margin-top:6px">Sesión actual: '+esc(S.sesInfo||"ninguna")+'</div><button class="pri block" data-xa="login">Entrar</button><button class="block" data-xa="diag">Probar conexión</button><button class="ghost block" data-xa="tocust">Ir a la app de clientes</button></div>';
 }
 async function doLogin(){
   var ee=document.querySelector('[data-k="lg_e"]'),pp=document.querySelector('[data-k="lg_p"]');
-  var e=String(ee?ee.value:S.f.lg_e||"").trim(),p=String(pp?pp.value:S.f.lg_p||""),m=document.getElementById("lgerr");
-  if(!S.sb){m.textContent="Sin conexión con el servidor"+(S.offline?" ("+S.offline+")":"")+". Toca 'Probar conexión'.";return}
-  if(!e||!p){m.textContent="Escribe tu correo y tu contraseña.";return}
-  m.textContent="Entrando…";
+  var e=String(ee?ee.value:S.f.lg_e||"").trim(),p=String(pp?pp.value:S.f.lg_p||"");
+  S.f.lg_e=e;S.f.lg_p=p;
+  function msg(x){S.lgmsg=x;render()}
+  if(!S.sb){msg("Sin conexión con el servidor"+(S.offline?" ("+S.offline+")":"")+". Toca 'Probar conexión'.");return}
+  if(!e||!p){msg("Escribe tu correo y tu contraseña.");return}
+  msg("Entrando…");
+  var em="";
   try{
     var r=await S.sb.auth.signInWithPassword({email:e,password:p});
-    if(r.error){m.textContent="No se pudo entrar: "+r.error.message+(/invalid login/i.test(r.error.message)?" (revisa el correo y la contraseña del usuario que creaste en Supabase)":"");return}
-    var em=String(r.data&&r.data.user&&r.data.user.email||e).toLowerCase();
-    if(em!==String(CFG.owner||"").toLowerCase()){m.textContent="Esa cuenta existe, pero su correo ("+em+") no es el del dueño configurado ("+CFG.owner+"). Usa el correo del dueño o pídele a Claude que cambie el correo de dueño.";return}
-  }catch(x){m.textContent="No se pudo conectar: "+(x&&x.message?x.message:"revisa tu internet");return}
-  S.f.lg_p="";location.reload();
+    if(r.error){msg("No se pudo entrar: "+r.error.message+(/invalid login/i.test(r.error.message)?" (revisa el correo y la contraseña del usuario que creaste en Supabase)":""));return}
+    em=String(r.data&&r.data.user&&r.data.user.email||e).toLowerCase();
+    S.sesInfo=em;
+    if(em!==String(CFG.owner||"").toLowerCase()){msg("Esa cuenta existe, pero su correo ("+em+") no es el del dueño que tiene la app en config.js ("+CFG.owner+"). Corrige config.js o usa ese correo.");return}
+  }catch(x){msg("No se pudo conectar: "+(x&&x.message?x.message:"revisa tu internet"));return}
+  S.f.lg_p="";S.lgmsg="";S.staff=true;S.demo=false;
+  if(!S.db){S.db=makeDb(S.sb);startCommon()}
+  startStaff();
+  S.tab=window.ADMIN_PAGE?"recep":S.tab;route();render();
 }
 async function doLogout(){try{await S.sb.auth.signOut()}catch(x){}location.hash="";location.reload()}
 function route(){
@@ -1003,22 +1025,11 @@ render();
     var g=await sb.auth.getSession(),ses=g.data&&g.data.session;
     if(!ses){var a=await sb.auth.signInAnonymously();if(a.error)throw a.error;ses=a.data.session}
     S.staff=!!(ses&&ses.user&&String(ses.user.email||"").toLowerCase()===String(CFG.owner||"").toLowerCase());
+    S.sesInfo=ses&&ses.user?(ses.user.email||"cliente anónimo"):"ninguna";
     S.db=makeDb(sb);
   }catch(e){S.db=null;S.demo=true;S.offline=String(e&&e.message||e)}
   S.boot=false;
-  function snap(s){return s.docs.map(function(d){return Object.assign({id:d.id},d.data())})}
-  if(S.db){
-    S.db.collection("menu").onSnapshot(function(s){S.menuDb=snap(s);quiet()},function(){});
-    S.db.doc("config/main").onSnapshot(function(s){S.cfg=s.exists?s.data():null;quiet()},function(){});
-    S.db.collection("status").onSnapshot(function(s){onStatus(snap(s))},function(){});
-    S.db.collection("replies").onSnapshot(function(s){onReplies(snap(s))},function(){});
-    S.db.collection("ratings").onSnapshot(function(s){S.ratings=snap(s);quiet()},function(){});
-    if(S.staff){
-      S.db.collection("orders").onSnapshot(function(s){onOrders(snap(s))},function(){});
-      S.db.collection("feedback").onSnapshot(function(s){S.fb=snap(s);quiet()},function(){});
-      S.db.collection("cash").onSnapshot(function(s){S.cash=snap(s);quiet()},function(){});
-    }
-  }
+  if(S.db){startCommon();if(S.staff)startStaff()}
   route();render();checkRate();
 })();
 </script>
