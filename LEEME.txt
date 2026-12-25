@@ -1,0 +1,55 @@
+HAMBURGUESAS BENDI - APP LISTA PARA PUBLICAR
+============================================
+
+QUÉ HAY EN ESTA CARPETA
+- index.html ......... la app de tus clientes
+- admin.html ......... tu panel (pedidos, resumen, caja, menú, ajustes). Pide tu correo y contraseña.
+- config.js .......... los datos públicos de tu proyecto en Supabase (ya vienen puestos)
+- supabase.js, sw.js, manifest*.webmanifest, icons/ ... archivos de la app (no los toques)
+
+ANTES DE PUBLICAR
+1) En Supabase, abre "Editor SQL", pega el script que te pasé en el chat y ejecútalo. Debe decir "Éxito".
+2) En Autenticación debe estar activado "Permitir inicios de sesión anónimos".
+3) En Autenticación > Usuarios debe existir tu usuario de dueño (garciachevezr24@gmail.com).
+
+SI ALGO NO FUNCIONA
+- En la app de clientes: Más > Probar conexión.  En el panel: pantalla de acceso > Probar conexión.
+  Te muestra qué falla (tablas sin crear, correo de dueño distinto, acceso anónimo apagado, etc.). Mándale una captura a Claude.
+
+PUBLICAR (gratis, desde la computadora)
+1) Entra a https://app.netlify.com/drop e inicia sesión (puedes usar tu cuenta de Google).
+2) Arrastra ESTA CARPETA (la carpeta "bendi", ya descomprimida) a la zona de "Drop".
+3) Netlify te da una dirección como https://nombre-raro.netlify.app
+4) Entra a "Site configuration" > "Change site name" y ponle un nombre fácil, por ejemplo hamburguesas-bendi
+   Quedará: https://hamburguesas-bendi.netlify.app
+
+TUS DIRECCIONES
+- Clientes: https://TU-SITIO.netlify.app
+- Tu panel: https://TU-SITIO/admin.html  (abre directo en Pedidos; si no has entrado, pide tu correo y contraseña)   (entra con tu correo y tu contraseña de Supabase)
+
+INSTALARLA COMO APP EN EL TELÉFONO
+- Android (Chrome): abre la dirección, menú ⋮ > "Instalar app" (o "Agregar a la pantalla de inicio").
+- iPhone (Safari): abre la dirección, botón Compartir > "Agregar a pantalla de inicio".
+- Instala la de clientes con la dirección normal y tu panel con /admin.html. Quedan como dos apps con su ícono.
+
+PRIMEROS PASOS EN TU PANEL
+1) Abre /admin.html, entra con tu correo y contraseña.
+2) Ajustes > Ubicación del restaurante: guarda la ubicación de tu local.
+3) Ajustes > Costo de envío, Horario y Datos de transferencia: llénalos.
+4) Menú: toca "Cargar menú para editar" y cambia platillos, precios y fotos.
+5) Ajustes > Impresora y recibo: conecta tu impresora y arma tu recibo.
+
+CUANDO CAMBIES ALGO DE LA APP
+Vuelve a arrastrar la carpeta a Netlify (Deploys > arrastrar a "Drag and drop"). Los datos no se pierden: viven en Supabase.
+
+IMPORTANTE
+- Supabase gratis pausa el proyecto si pasa una semana sin actividad. Si pasa, entra a supabase.com y toca "Restaurar proyecto".
+- Nunca compartas tu contraseña ni la clave "secret" / "service_role" de Supabase.
+
+SI SALE "POWERED BY NETLIFY"
+- Es una insignia que Netlify pone por defecto a los proyectos nuevos del plan gratis. No es un cobro.
+- Quítala en tu proyecto: Project configuration > General > Powered by Netlify badge > apagar > guardar. No hay que volver a subir nada.
+
+ACTUALIZAR TU APP SIN CREAR OTRO SITIO
+- NO uses la tarjeta "Drop files to deploy" de la página de proyectos: crea un sitio nuevo con otra dirección.
+- Entra a tu proyecto existente y arrastra la carpeta nueva al recuadro de "Production deploys".
