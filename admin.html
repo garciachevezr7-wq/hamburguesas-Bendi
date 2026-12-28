@@ -390,7 +390,7 @@ function msgForm(type,title,hint){
 }
 function onOrders(list){
   S.orders=list;var nn=list.filter(function(o){return o.status==="nuevo"}).length;
-  if(S.staff&&lastNew>=0&&nn>lastNew)beep();lastNew=nn;
+  if(S.staff&&lastNew>=0&&nn>lastNew)ring();lastNew=nn;
   if(S.db&&S.staff)list.forEach(function(o){if(!S.stat.find(function(x){return x.id===o.id})&&!S.mk[o.id]){S.mk[o.id]=1;setStat(o.id,{})}});
   quiet();
 }
@@ -447,7 +447,7 @@ function viewInicio(){
   var q=String(S.f.q||"").toLowerCase().trim(),all=items(),c=cfg(),offers=all.filter(function(m){return m.c==="Ofertas"&&!m.off});
   var h=closedNote()+'<div class="loc">'+ic("pin",22)+'<div><small>Entregar en</small><b>'+esc(S.prof.a)+'</b></div></div>';
   h+='<label class="search">'+ic("search",20)+'<input type="text" data-k="q" placeholder="Buscar hamburguesas, combos, bebidas…"></label>';
-  if(!q&&offers.length)h+='<div class="sec">Ofertas para ti</div><div class="hs">'+offers.map(function(m){var pc=m.old?Math.round((1-m.p/m.old)*100):0;return '<div class="promo"><div class="pm-t">'+(pc>0?'<span class="badge-o">-'+pc+'%</span>':'')+'<b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small><div><span class="price">'+C(m.p)+'</span>'+(m.old?' <span class="old">'+C(m.old)+'</span>':'')+'</div></div><div class="pm-i">'+imgOf(m,40)+stepper(m.id)+'</div></div>'}).join("")+'</div>';
+  if(!q&&offers.length)h+='<div class="sec">Ofertas para ti</div><div class="hs promos">'+offers.map(function(m){var pc=m.old?Math.round((1-m.p/m.old)*100):0;return '<div class="promo"><div class="pm-t">'+(pc>0?'<span class="badge-o">-'+pc+'%</span>':'')+'<b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small><div><span class="price">'+C(m.p)+'</span>'+(m.old?' <span class="old">'+C(m.old)+'</span>':'')+'</div></div><div class="pm-i">'+imgOf(m,40)+stepper(m.id)+'</div></div>'}).join("")+'</div>';
   if(!q)h+='<div class="hs cats">'+CATS.map(function(k){return '<button class="cat'+(S.cat===k?" on":"")+'" data-c="'+esc(k)+'"><span class="cc">'+ic(CATIC[k],26)+'</span><small>'+esc(lbl(k))+'</small></button>'}).join("")+'</div>';
   var list=q?all.filter(function(m){return (m.n+" "+m.d+" "+m.c).toLowerCase().indexOf(q)>=0}):all.filter(function(m){return m.c===S.cat});
   h+='<div class="sec">'+(q?"Resultados":esc(lbl(S.cat)))+'</div>'+(list.length?list.map(itemRow).join(""):'<div class="empty">'+ic("search",32)+'<p>No encontramos nada por aquí.</p></div>');
@@ -484,7 +484,7 @@ function viewMas(){
   if(S.sub==="ayuda")return B+msgForm("ayuda","Ayuda con mi pedido","Elige tu pedido y cuéntanos el problema.");
   if(S.sub==="cuenta")return B+viewReg(true);
   function row(a,i,t,s){return '<button class="lr" data-s="'+a+'"><span class="ri">'+ic(i,20)+'</span><span class="rt"><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</span>'+ic("chev",18)+'</button>'}
-  return '<h2 class="t">Más</h2><div class="prof"><div class="av">'+ic("user",26)+'</div><div><b>'+esc(S.prof.n)+'</b><small>'+esc(S.prof.p)+'</small></div></div>'+row("sop","life","Soporte","Cuéntanos qué pasó")+row("sug","bulb","Sugerencias","Ayúdanos a mejorar")+row("ayuda","receipt","Ayuda con mi pedido","")+row("msgs","chat","Mis mensajes",newRep()?"¡Tienes una respuesta nueva!":"")+'<div class="lr static"><span class="ri">'+ic("bell",20)+'</span><span class="rt"><b>Notificaciones</b><small>Avisos de tu pedido</small></span><button class="tg'+(S.notif?" on":"")+'" data-a="notif" aria-label="Notificaciones"></button></div>'+row("cuenta","user","Mi cuenta","Datos de entrega")+'<button class="lr" data-xa="diag"><span class="ri">'+ic("gear",20)+'</span><span class="rt"><b>Probar conexión</b><small>Si algo no funciona, toca aquí</small></span>'+ic("chev",18)+'</button><p class="ver">Hamburguesas Bendi · Versión 6.0</p>';
+  return '<h2 class="t">Más</h2><div class="prof"><div class="av">'+ic("user",26)+'</div><div><b>'+esc(S.prof.n)+'</b><small>'+esc(S.prof.p)+'</small></div></div>'+row("sop","life","Soporte","Cuéntanos qué pasó")+row("sug","bulb","Sugerencias","Ayúdanos a mejorar")+row("ayuda","receipt","Ayuda con mi pedido","")+row("msgs","chat","Mis mensajes",newRep()?"¡Tienes una respuesta nueva!":"")+'<div class="lr static"><span class="ri">'+ic("bell",20)+'</span><span class="rt"><b>Notificaciones</b><small>Avisos de tu pedido</small></span><button class="tg'+(S.notif?" on":"")+'" data-a="notif" aria-label="Notificaciones"></button></div>'+row("cuenta","user","Mi cuenta","Datos de entrega")+'<p class="ver">Hamburguesas Bendi · Versión 6.0</p>';
 }
 function stat(i,l,v){return '<div class="stat"><span class="si">'+ic(i,18)+'</span><small>'+l+'</small><b>'+v+'</b></div>'}
 function itemForm(){
@@ -526,7 +526,7 @@ function viewCfg(){
   if(sb==="print")return back+viewPrintCfg();
   if(sb==="opin")return back+'<h2 class="t">Opiniones de clientes</h2>'+viewOpin();
   var r=avgR(),open=c.open!==false;
-  return '<h2 class="t">Ajustes</h2><div class="lr static"><span class="ri">'+ic("store",20)+'</span><span class="rt"><b>'+(open?"Abierto":"Cerrado")+'</b><small>Si cierras, los clientes no pueden enviar pedidos</small></span><button class="tg'+(open?" on":"")+'" data-a="toggleopen" aria-label="Abierto o cerrado"></button></div>'+cfgTile("ubic","pin","Ubicación del restaurante",c.lat!=null?"Guardada":"Sin guardar")+cfgTile("envio","bike","Costo de envío",C(c.rkm)+" por km")+cfgTile("horario","clock","Horario",(c.hours||"Sin horario").split("\n")[0])+cfgTile("pagos","wallet","Datos de transferencia",(c.bank||"").split("\n")[0])+cfgTile("print","print","Impresora y recibo",PR.kind?"Conectada: "+PR.name:"Sin conectar")+cfgTile("opin","star","Opiniones de clientes",r?r.a.toFixed(1)+" ★ · "+r.n+" opiniones":"Aún sin opiniones")+'<button class="block" data-xa="logout">Cerrar sesión del dueño</button><p class="ver">Versión 6.0</p>';
+  return '<h2 class="t">Ajustes</h2><div class="lr static"><span class="ri">'+ic("store",20)+'</span><span class="rt"><b>'+(open?"Abierto":"Cerrado")+'</b><small>Si cierras, los clientes no pueden enviar pedidos</small></span><button class="tg'+(open?" on":"")+'" data-a="toggleopen" aria-label="Abierto o cerrado"></button></div>'+cfgTile("ubic","pin","Ubicación del restaurante",c.lat!=null?"Guardada":"Sin guardar")+cfgTile("envio","bike","Costo de envío",C(c.rkm)+" por km")+cfgTile("horario","clock","Horario",(c.hours||"Sin horario").split("\n")[0])+cfgTile("pagos","wallet","Datos de transferencia",(c.bank||"").split("\n")[0])+cfgTile("print","print","Impresora y recibo",PR.kind?"Conectada: "+PR.name:"Sin conectar")+cfgTile("opin","star","Opiniones de clientes",r?r.a.toFixed(1)+" ★ · "+r.n+" opiniones":"Aún sin opiniones")+'<button class="block" data-xa="diag">Probar conexión</button><button class="block" data-xa="logout">Cerrar sesión del dueño</button><p class="ver">Versión 6.0</p>';
 }
 /* --- calificaciones --- */
 function renderModal(){
@@ -565,7 +565,7 @@ function render(){
   document.getElementById("hsub").innerHTML=st?"Versión 6.0":(r?'<span class="rt-chip">'+ic("star",13,"fill")+' '+r.a.toFixed(1)+' <em>('+r.n+')</em></span>':'<span>Desde 2019</span>')+'<span class="st-chip '+(c.open===false?"cl":"op")+'">'+(c.open===false?"Cerrado":"Abierto")+'</span>';
   var h=T==="login"?viewLogin():st?(T==="recep"?viewRecep():T==="admin"?viewAdmin():T==="msgs"?viewMsgs():T==="edit"?viewEdit():viewCfg()):!S.prof?(S.intro?viewIntro():viewReg(false)):{inicio:viewInicio,ofertas:viewOfertas,delivery:viewDelivery,pedido:viewPedido,mas:viewMas}[T]();
   var sl=[].map.call(document.querySelectorAll("#app .hs"),function(e){return e.scrollLeft}),sy=window.scrollY,same=S.lv===T+"|"+(S.sub||"")+"|"+(S.csub||"");
-  document.getElementById("app").innerHTML=(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'')+(S.demo?'<div class="note"><b>Sin conexión con el servidor.</b> Los pedidos NO se están enviando.'+(S.offline?'<br><span class="mut">Motivo: '+esc(S.offline)+'</span>':'')+'<br><button style="margin-top:8px" data-xa="diag">Probar conexión</button></div>':'')+(S.diag?'<div class="card"><h3>Prueba de conexión</h3><pre class="diag">'+esc(S.diag)+'</pre><button data-xa="diagx">Cerrar</button></div>':'')+h;
+  document.getElementById("app").innerHTML=(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'')+(S.demo?'<div class="note"><b>Sin conexión con el servidor.</b> Los pedidos NO se están enviando.'+(S.offline?'<br><span class="mut">Motivo: '+esc(S.offline)+'</span>':'')+'</div>':'')+(S.diag?'<div class="card"><h3>Prueba de conexión</h3><pre class="diag">'+esc(S.diag)+'</pre><button data-xa="diagx">Cerrar</button></div>':'')+h;
   if(same){document.querySelectorAll("#app .hs").forEach(function(e,i){if(sl[i])e.scrollLeft=sl[i]});if(sy)window.scrollTo(0,sy)}
   S.lv=T+"|"+(S.sub||"")+"|"+(S.csub||"");
   document.querySelectorAll("[data-k]").forEach(function(e){e.value=S.f[e.dataset.k]||""});
@@ -706,6 +706,7 @@ function orderCard(o,mode){
   if(!open)b2+='<button data-xa="exp" data-id="'+id+'">Ver detalle</button>';
   else if(mode!=="f")b2+='<button data-xa="exp" data-id="'+id+'">Ocultar</button>';
   if(!canc)b2+='<button data-xa="prt" data-id="'+id+'">'+ic("print",16)+' Imprimir</button>';
+  b2+='<button class="ghost" style="color:var(--red)" data-xa="delo" data-id="'+id+'">'+ic("trash",16)+' '+(S.cf==="d"+o.id?"Toca otra vez para eliminar":"Eliminar")+'</button>';
   if(b2)h+='<div class="row2">'+b2+'</div>';
   if(open&&!canc){
     if(o.paid)h+='<button class="ghost block" style="margin-top:4px" data-xa="unpay" data-id="'+id+'">'+ic("undo",16)+' '+(S.cf===o.id?"Toca otra vez para deshacer el cobro":"Deshacer cobro")+'</button>';
@@ -718,10 +719,10 @@ function viewRecep(){
   var d0=today(),act=S.orders.filter(function(o){return o.status!=="entregado"&&o.status!=="cancelado"}).sort(function(a,b){return a.num-b.num});
   var dia=S.orders.filter(function(o){return o.t>=d0}).sort(function(a,b){return b.t-a.t});
   var pc=S.orders.filter(function(o){return !o.paid&&o.status!=="cancelado"}).sort(function(a,b){return b.t-a.t});
-  var v=S.ordv,h='<h2 class="t">Pedidos</h2><div class="seg three"><button data-xa="ordv" data-v="act" class="'+(v==="act"?"on":"")+'">Activos ('+act.length+')</button><button data-xa="ordv" data-v="dia" class="'+(v==="dia"?"on":"")+'">Del día ('+dia.length+')</button><button data-xa="ordv" data-v="pc" class="'+(v==="pc"?"on":"")+'">Por cobrar ('+pc.length+')</button></div>';
-  if(v==="dia")return h+ordList(dia,"Hoy todavía no hay pedidos.");
-  if(v==="pc")return h+'<div class="card row"><span>Total por cobrar</span><b>'+C(sumO(pc))+'</b></div>'+ordList(pc,"No tienes pedidos por cobrar.");
-  return h+(act.length?act.map(function(o){return orderCard(o,"f")}).join(""):'<div class="empty">'+ic("receipt",36)+'<p>No hay pedidos activos. Cuando llegue uno sonará un aviso.</p></div>');
+  var v=S.ordv,h='<h2 class="t">Pedidos</h2>'+(!audio?'<div class="note">Toca cualquier parte de la pantalla una vez para activar el sonido de los pedidos nuevos.</div>':'')+'<div class="seg three"><button data-xa="ordv" data-v="act" class="'+(v==="act"?"on":"")+'">Activos ('+act.length+')</button><button data-xa="ordv" data-v="dia" class="'+(v==="dia"?"on":"")+'">Del día ('+dia.length+')</button><button data-xa="ordv" data-v="pc" class="'+(v==="pc"?"on":"")+'">Por cobrar ('+pc.length+')</button></div>';
+  if(v==="dia")return h+bulkBtn(dia,"dia")+ordList(dia,"Hoy todavía no hay pedidos.");
+  if(v==="pc")return h+'<div class="card row"><span>Total por cobrar</span><b>'+C(sumO(pc))+'</b></div>'+bulkBtn(pc,"pc")+ordList(pc,"No tienes pedidos por cobrar.");
+  return h+(act.length?bulkBtn(act,"act")+act.map(function(o){return orderCard(o,"f")}).join(""):'<div class="empty">'+ic("receipt",36)+'<p>No hay pedidos activos. Cuando llegue uno sonará un aviso.</p></div>');
 }
 function tile(i,l,v,k,go){return '<button class="stat" data-xa="'+(go?"go":"sd")+'" data-v="'+k+'"><span class="si">'+ic(i,18)+'</span><small>'+l+'</small><b>'+v+'</b></button>'}
 function diffHtml(v,exp){if(String(v||"").trim()==="")return"";var d=Math.round((num(v,0)-exp)*100)/100,z=Math.abs(d)<0.5;return '<div class="note '+(z?"okd":"badd")+'">'+(z?"Cuadra exacto":(d>0?"Sobran ":"Faltan ")+C(Math.abs(d)))+'</div>'}
@@ -1015,6 +1016,55 @@ document.addEventListener("click",function(ev){
   else if(x==="diagx"){S.diag="";render()}
 });
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+
+/* ===== v5: sonido repetido hasta aceptar, eliminar pedidos, ofertas que se mueven solas ===== */
+function ring(){
+  try{
+    if(!audio)return;if(audio.state==="suspended")audio.resume();
+    var t0=audio.currentTime;
+    [[784,0],[988,.16],[1175,.32],[988,.48],[1175,.64],[1568,.8],[1175,1.0],[1568,1.16]].forEach(function(n){
+      var o=audio.createOscillator(),g=audio.createGain();o.type="triangle";o.frequency.value=n[0];
+      g.gain.setValueAtTime(0.0001,t0+n[1]);g.gain.exponentialRampToValueAtTime(.4,t0+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+n[1]+.14);
+      o.connect(g);g.connect(audio.destination);o.start(t0+n[1]);o.stop(t0+n[1]+.16)});
+    if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  }catch(e){}
+}
+setInterval(function(){if(S.staff&&S.orders.some(function(o){return o.status==="nuevo"}))ring()},3500);
+function listFor(k){
+  var d0=today();
+  if(k==="dia")return S.orders.filter(function(o){return o.t>=d0});
+  if(k==="pc")return S.orders.filter(function(o){return !o.paid&&o.status!=="cancelado"});
+  return S.orders.filter(function(o){return o.status!=="entregado"&&o.status!=="cancelado"});
+}
+function bulkBtn(list,key){
+  if(!list.length)return "";
+  return '<button class="ghost block" style="color:var(--red)" data-xa="delmany" data-v="'+key+'">'+ic("trash",16)+' '+(S.cf==="m"+key?"Toca otra vez: se eliminarán "+list.length+" pedidos":"Eliminar los "+list.length+" pedidos de esta lista")+'</button>';
+}
+function delIds(ids){
+  var ps=[];ids.forEach(function(id){ps.push(rm("orders",id),rm("status",id),rm("ratings",id))});
+  return Promise.all(ps);
+}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("button");if(!b||!b.dataset.xa)return;var d=b.dataset,x=d.xa;
+  if(x==="delo"){
+    if(S.cf!=="d"+d.id){S.cf="d"+d.id;render();return}
+    S.cf=null;delIds([d.id]).then(function(){say("Pedido eliminado")}).catch(function(){say("No se pudo eliminar el pedido")});
+  }else if(x==="delmany"){
+    if(S.cf!=="m"+d.v){S.cf="m"+d.v;render();return}
+    S.cf=null;var ids=listFor(d.v).map(function(o){return o.id});
+    delIds(ids).then(function(){say(ids.length+" pedidos eliminados")}).catch(function(){say("No se pudieron eliminar todos")});
+  }
+});
+(function(){
+  var pause=0;
+  document.addEventListener("touchstart",function(e){if(e.target.closest&&e.target.closest(".promos"))pause=Date.now()+7000},{passive:true});
+  setInterval(function(){
+    var el=document.querySelector(".promos");if(!el||Date.now()<pause||document.hidden)return;
+    var c=el.children;if(c.length<2)return;
+    var w=c[0].offsetWidth+12,fin=el.scrollLeft+el.clientWidth>=el.scrollWidth-4;
+    var to=fin?0:el.scrollLeft+w;if(el.scrollTo)el.scrollTo({left:to,behavior:"smooth"});else el.scrollLeft=to;
+  },3000);
+})();
 
 window.addEventListener("hashchange",function(){route();render()});
 render();
