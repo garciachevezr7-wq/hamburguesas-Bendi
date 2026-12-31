@@ -88,6 +88,10 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,textar
 .big-offer{background:#fff;border-radius:18px;overflow:hidden;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .bo-i{position:relative;height:150px}.bo-i .ph,.bo-i img{border-radius:0}.bo-i .badge-o{position:absolute;top:12px;left:12px}
 .bo-b{padding:14px}.bo-b p{margin:2px 0 12px;color:var(--mut);font-size:13px}
+.offers-head{display:flex;align-items:center;gap:12px;margin:22px 0 16px}.offers-mark{width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#fff}.offers-head h2{font-size:27px;line-height:1.1;font-weight:800}.offers-head p{margin:5px 0 0;color:var(--mut);font-size:14px;font-weight:500}
+.offers-search{display:flex;align-items:center;gap:12px;background:#fff;border-radius:999px;padding:0 17px;margin:0 0 18px;box-shadow:0 3px 12px rgba(0,0,0,.08);color:#555}.offers-search input{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;margin:0!important;padding:15px 0!important;min-width:0;font:inherit;font-weight:500}
+.offers-list{display:flex;flex-direction:column;gap:14px}.offer-card{display:flex;align-items:stretch;gap:14px;min-height:148px;background:#fff;border-radius:20px;padding:10px;box-shadow:0 3px 12px rgba(0,0,0,.07);overflow:hidden}.offer-photo{position:relative;flex:0 0 40%;min-height:132px;border-radius:16px;overflow:hidden;background:#171717}.offer-photo img,.offer-photo .ph{display:block;width:100%;height:100%;min-height:132px;object-fit:cover;border-radius:16px}.offer-photo .offer-badge{position:absolute;left:10px;top:10px;background:var(--gold);color:#171717;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;box-shadow:0 2px 6px #0003}.offer-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:8px 3px 5px 0}.offer-name{font-size:15px;line-height:1.2;font-weight:800}.offer-info p{margin:5px 0 10px;color:var(--mut);font-size:12px;line-height:1.3}.offer-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.offer-bottom strong{font-size:19px;font-weight:800;white-space:nowrap}.offer-bottom del{font-size:12px;color:#888;margin-left:4px}.offer-add{background:var(--gold);box-shadow:none;border:0;padding:10px 17px;font-size:13px;white-space:nowrap}.offer-banner{width:100%;display:flex;align-items:center;gap:12px;margin:18px 0 12px;padding:14px 16px;border-radius:22px;background:#090909;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18);text-align:left}.offer-banner .gift{color:var(--gold);flex:none}.banner-copy{flex:1;font-size:19px;line-height:1.05;font-weight:800}.banner-copy b{display:block;color:var(--gold);font-size:28px;letter-spacing:.5px}.banner-arrow{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#111}
+@media(max-width:390px){.offer-card{gap:10px;padding:8px;min-height:132px}.offer-photo{flex-basis:38%;min-height:120px}.offer-photo img,.offer-photo .ph{min-height:120px}.offer-name{font-size:14px}.offer-info p{font-size:11px}.offer-bottom strong{font-size:17px}.offer-add{padding:9px 12px;font-size:12px}.banner-copy{font-size:17px}.banner-copy b{font-size:25px}}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#efede7;border-radius:99px;padding:4px;margin:10px 0}
 .seg button{box-shadow:none;background:none;padding:10px 6px;font-size:13px}
 .seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18)}
@@ -175,7 +179,8 @@ button.stat{display:block;width:100%;text-align:left;font-weight:400;border-radi
 .rlogo{display:block;margin:0 auto 6px;filter:brightness(0)}
 .diag{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#f3f1ec;border-radius:10px;padding:10px;margin:8px 0;overflow-x:auto}
 header{padding:12px 16px 34px}
-  header::after{display:none;}header{padding:12px 16px;}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:24px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.lg{width:68px;height:68px}
 .bell{margin-left:auto;position:relative;background:none;box-shadow:none;color:#fff;width:48px;height:48px;padding:0;border-radius:50%;flex:none;margin-top:-10px}
 .bdg{position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:99px;font-size:11px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 5px;font-weight:700}
 .dhd{display:flex;align-items:center;gap:16px;margin:20px 0 14px}
@@ -293,7 +298,7 @@ function live(o){var s=S.stat.find(function(x){return x.id===o.id}),l=S.orders.f
 function mapLink(g){return "https://www.google.com/maps?q="+Number(g.la)+","+Number(g.lo)}
 function beep(){try{if(!audio)return;var o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.4)}catch(e){}}
 document.addEventListener("click",function(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
-document.addEventListener("input",function(e){var k=e.target.dataset&&e.target.dataset.k;if(k)S.f[k]=e.target.value});
+document.addEventListener("input",function(e){var k=e.target.dataset&&e.target.dataset.k;if(k){S.f[k]=e.target.value;if(k==="offer_q"&&S.tab==="ofertas")render()}});
 
 function save(col,id,data,patch){
   if(S.db){var r=S.db.doc(col+"/"+id);return patch?r.update(data):r.set(data)}
@@ -482,8 +487,14 @@ function viewInicio(){
   return h;
 }
 function viewOfertas(){
-  var l=items().filter(function(m){return m.c==="Ofertas"});
-  return closedNote()+'<h2 class="t">Ofertas</h2><p class="mut">Precios especiales por tiempo limitado.</p>'+(l.length?l.map(function(m){var pc=m.old?Math.round((1-m.p/m.old)*100):0;return '<div class="big-offer"><div class="bo-i">'+imgOf(m,56)+(pc>0?'<span class="badge-o">-'+pc+'%</span>':'')+'</div><div class="bo-b"><b>'+esc(m.n)+'</b><p>'+esc(m.d)+'</p><div class="row"><div><span class="price">'+C(m.p)+'</span>'+(m.old?' <span class="old">'+C(m.old)+'</span>':'')+'</div>'+(m.off?'<span class="tag bad">Agotado</span>':'<div class="rel">'+stepper(m.id)+'</div>')+'</div></div></div>'}).join(""):'<div class="empty">'+ic("tag",32)+'<p>Por ahora no hay ofertas.</p></div>');
+  var q=String(S.f.offer_q||"").toLowerCase().trim();
+  var l=items().filter(function(m){return m.c==="Ofertas"&&(!q||(m.n+" "+m.d).toLowerCase().indexOf(q)>=0)});
+  var h=closedNote();
+  h+='<section class="offers-head"><div class="offers-mark">'+ic("tag",24)+'</div><div><h2>Ofertas</h2><p>Promociones imperdibles para ti</p></div></section>';
+  h+='<label class="offers-search">'+ic("search",23)+'<input type="text" data-k="offer_q" value="'+esc(S.f.offer_q||"")+'" placeholder="Buscar ofertas…" autocomplete="off"></label>';
+  h+=l.length?'<div class="offers-list">'+l.map(function(m,i){var pc=m.old?Math.round((1-m.p/m.old)*100):0;return '<article class="offer-card"><div class="offer-photo">'+imgOf(m,48)+(pc>0?'<span class="offer-badge">-'+pc+'%</span>':'')+'</div><div class="offer-info"><b class="offer-name">'+esc(m.n)+'</b><p>'+esc(m.d)+'</p><div class="offer-bottom"><div><strong>'+C(m.p)+'</strong>'+(m.old?' <del>'+C(m.old)+'</del>':'')+'</div>'+(m.off?'<span class="tag bad">Agotado</span>':'<button class="offer-add" data-m="'+esc(m.id)+'" data-d="1">'+(S.cart[m.id]?'Agregar más':'Agregar')+'</button>')+'</div></div></article>'}).join('')+'</div>':'<div class="empty">'+ic("tag",32)+'<p>'+(q?'No encontramos ofertas con ese nombre.':'Por ahora no hay ofertas.')+'</p></div>';
+  h+='<div class="offer-banner"><span class="gift">'+ic("gift",42)+'</span><span class="banner-copy">Pide 5 y la 6ta <b>GRATIS</b></span><span class="banner-arrow">'+ic("chevron-right",26)+'</span></div>';
+  return h;
 }
 function rateDue(m){var l=live(m);return l.status==="entregado"&&l.dt&&Date.now()-l.dt>=300000&&!S.rated[m.id]&&!S.ratings.find(function(r){return r.id===m.id})}
 function viewPedido(){
